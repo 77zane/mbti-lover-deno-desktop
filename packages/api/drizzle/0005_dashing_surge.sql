@@ -1,0 +1,1 @@
+ALTER TABLE "target_memory" ADD COLUMN "mbti_notice" text;

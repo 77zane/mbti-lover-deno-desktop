@@ -1,0 +1,46 @@
+{
+  "name": "mbti-lover",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.12.0",
+  "scripts": {
+    "prepare": "husky",
+    "dev": "pnpm -r --parallel dev",
+    "build": "pnpm -r build",
+    "build:web": "pnpm --filter @mbti/web build",
+    "desktop:dev": "pnpm build:web && powershell -ExecutionPolicy Bypass -File packages/desktop/run-deno-desktop.ps1 dev",
+    "desktop:build": "pnpm build:web && powershell -ExecutionPolicy Bypass -File packages/desktop/run-deno-desktop.ps1 build",
+    "desktop:msi": "pnpm build:web && powershell -ExecutionPolicy Bypass -File packages/desktop/run-deno-desktop.ps1 msi",
+    "desktop:launcher": "powershell -ExecutionPolicy Bypass -File packages/desktop/launcher/build-launcher.ps1",
+    "desktop:portable": "pnpm desktop:build && pnpm desktop:launcher && powershell -ExecutionPolicy Bypass -File packages/desktop/launcher/build-portable.ps1",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "test:coverage": "pnpm -r test:coverage",
+    "lint": "biome lint .",
+    "lint:fix": "biome lint --write .",
+    "format": "biome format --write .",
+    "check": "biome check --write .",
+    "dep-check": "pnpm -r dep-check",
+    "knip": "knip",
+    "cpd": "jscpd ."
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,jsx,json,jsonc}": [
+      "biome check --write --no-errors-on-unmatched"
+    ]
+  },
+  "pnpm": {
+    "overrides": {
+      "zod": "^4.0.0"
+    }
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.4.7",
+    "husky": "^9.1.7",
+    "jscpd": "^4.0.8",
+    "knip": "^5.85.0",
+    "lint-staged": "^16.1.2",
+    "typescript": "^5.6.0"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "@mbti/client",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --passWithNoTests",
+    "test:coverage": "vitest run --coverage --passWithNoTests",
+    "dep-check": "true"
+  },
+  "dependencies": {
+    "@mbti/api": "workspace:*",
+    "better-auth": "^1.6.0",
+    "hono": "^4.10.0"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^4.1.0",
+    "typescript": "^5.6.0",
+    "vite": "^8.0.0",
+    "vitest": "^4.1.0"
+  }
+}

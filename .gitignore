@@ -1,0 +1,13 @@
+node_modules/
+packages/*/node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+.dev.vars
+*.local
+.DS_Store
+*.log
+.turbo/
+.superpowers/

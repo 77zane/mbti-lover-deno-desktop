@@ -1,0 +1,5 @@
+export PATH="$HOME/.nvm/versions/node/$(ls $HOME/.nvm/versions/node | tail -1)/bin:$PATH"
+pnpm typecheck
+pnpm dep-check
+pnpm knip
+pnpm exec lint-staged
