@@ -1,4 +1,3 @@
-import { createApp, type AppDeps } from "../api/src/app.ts";
 import { FakeAuth } from "../api/src/adapters/auth/fake-auth.ts";
 import { openDatabase } from "../api/src/adapters/db/sqlite.ts";
 import { SqliteAppConfigRepository } from "../api/src/adapters/db/sqlite-app-config-repository.ts";
@@ -9,6 +8,7 @@ import { SqliteTargetRepository } from "../api/src/adapters/db/sqlite-target-rep
 import { SqliteUserProfileRepository } from "../api/src/adapters/db/sqlite-user-profile-repository.ts";
 import { ConfigurableLLM } from "../api/src/adapters/llm/configurable-llm.ts";
 import { OpenAiLlmProbe } from "../api/src/adapters/llm/openai-llm-probe.ts";
+import { type AppDeps, createApp } from "../api/src/app.ts";
 
 const webDistRoot = new URL("../web/dist/", import.meta.url);
 
