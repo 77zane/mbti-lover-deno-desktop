@@ -221,4 +221,17 @@ describe("settings + llm-not-configured — integration", () => {
     await client.profile.set({ mbti: "ENFP" });
     await expect(client.targets.generateReport(t.id)).rejects.toMatchObject({ status: 409 });
   });
+
+  it("saves LLM config, hides the key, and reports configured", async () => {
+    const client = setupConfigless();
+    const before = await client.settings.getLlm();
+    expect(before).toEqual({ baseURL: "", model: "", hasApiKey: false });
+
+    const saved = await client.settings.saveLlm({
+      baseURL: "https://a.co/v1",
+      apiKey: "sk-secret",
+      model: "m",
+    });
+    expect(saved).toEqual({ baseURL: "https://a.co/v1", model: "m", hasApiKey: true });
+  });
 });

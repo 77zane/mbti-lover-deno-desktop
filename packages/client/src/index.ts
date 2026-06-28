@@ -1,5 +1,10 @@
 import type { AppType } from "@mbti/api/app";
-import type { CreateTargetInput, SetUserProfileInput, UpdateTargetInput } from "@mbti/api/shared";
+import type {
+  CreateTargetInput,
+  SaveLlmConfigInput,
+  SetUserProfileInput,
+  UpdateTargetInput,
+} from "@mbti/api/shared";
 import { createAuthClient } from "better-auth/client";
 import { hc } from "hono/client";
 
@@ -141,6 +146,23 @@ export function createClient(options: ClientOptions) {
       },
       async set(input: SetUserProfileInput) {
         const res = await client.api.profile.$put({ json: input });
+        if (!res.ok) throw new ApiError(res.status);
+        return res.json();
+      },
+    },
+    settings: {
+      async getLlm() {
+        const res = await client.api.settings.llm.$get();
+        if (!res.ok) throw new ApiError(res.status);
+        return res.json();
+      },
+      async saveLlm(input: SaveLlmConfigInput) {
+        const res = await client.api.settings.llm.$put({ json: input });
+        if (!res.ok) throw new ApiError(res.status);
+        return res.json();
+      },
+      async testLlm(input: SaveLlmConfigInput) {
+        const res = await client.api.settings.llm.test.$post({ json: input });
         if (!res.ok) throw new ApiError(res.status);
         return res.json();
       },
