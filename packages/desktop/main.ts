@@ -1,23 +1,38 @@
 import { createApp, type AppDeps } from "../api/src/app.ts";
 import { FakeAuth } from "../api/src/adapters/auth/fake-auth.ts";
-import { InMemoryMessageRepository } from "../api/src/adapters/db/in-memory-message-repository.ts";
-import { InMemoryTargetMemoryRepository } from "../api/src/adapters/db/in-memory-target-memory-repository.ts";
-import { InMemoryTargetReportRepository } from "../api/src/adapters/db/in-memory-target-report-repository.ts";
-import { InMemoryTargetRepository } from "../api/src/adapters/db/in-memory-target-repository.ts";
-import { InMemoryUserProfileRepository } from "../api/src/adapters/db/in-memory-user-profile-repository.ts";
-import { FakeLLM } from "../api/src/adapters/llm/fake-llm.ts";
+import { openDatabase } from "../api/src/adapters/db/sqlite.ts";
+import { SqliteAppConfigRepository } from "../api/src/adapters/db/sqlite-app-config-repository.ts";
+import { SqliteMessageRepository } from "../api/src/adapters/db/sqlite-message-repository.ts";
+import { SqliteTargetMemoryRepository } from "../api/src/adapters/db/sqlite-target-memory-repository.ts";
+import { SqliteTargetReportRepository } from "../api/src/adapters/db/sqlite-target-report-repository.ts";
+import { SqliteTargetRepository } from "../api/src/adapters/db/sqlite-target-repository.ts";
+import { SqliteUserProfileRepository } from "../api/src/adapters/db/sqlite-user-profile-repository.ts";
+import { ConfigurableLLM } from "../api/src/adapters/llm/configurable-llm.ts";
+import { OpenAiLlmProbe } from "../api/src/adapters/llm/openai-llm-probe.ts";
 
 const webDistRoot = new URL("../web/dist/", import.meta.url);
 
+function dataDbPath(): string {
+  // %APPDATA%/mbti-lover/mbti.db — falls back to the user home if APPDATA is unset.
+  const base = Deno.env.get("APPDATA") ?? Deno.env.get("HOME") ?? ".";
+  const dir = `${base}/mbti-lover`;
+  Deno.mkdirSync(dir, { recursive: true });
+  return `${dir}/mbti.db`;
+}
+
 function buildDesktopDeps(): AppDeps {
+  const db = openDatabase(dataDbPath());
+  const appConfigRepo = new SqliteAppConfigRepository(db);
   return {
-    targetRepo: new InMemoryTargetRepository(),
-    userProfileRepo: new InMemoryUserProfileRepository(),
-    messageRepo: new InMemoryMessageRepository(),
-    targetMemoryRepo: new InMemoryTargetMemoryRepository(),
-    targetReportRepo: new InMemoryTargetReportRepository(),
+    targetRepo: new SqliteTargetRepository(db),
+    userProfileRepo: new SqliteUserProfileRepository(db),
+    messageRepo: new SqliteMessageRepository(db),
+    targetMemoryRepo: new SqliteTargetMemoryRepository(db),
+    targetReportRepo: new SqliteTargetReportRepository(db),
+    appConfigRepo,
     auth: new FakeAuth({ userId: "desktop-dev" }, undefined, { enableAuthRoutes: true }),
-    llm: new FakeLLM(),
+    llm: new ConfigurableLLM(appConfigRepo),
+    llmProbe: new OpenAiLlmProbe(),
   };
 }
 
@@ -110,9 +125,9 @@ Deno.serve(async (request) => {
     return Response.json({
       ok: true,
       mode: "deno-desktop-mvp",
-      storage: "in-memory",
+      storage: "sqlite",
       auth: "fake",
-      llm: "fake",
+      llm: "configurable",
     });
   }
 

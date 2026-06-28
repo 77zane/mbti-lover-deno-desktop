@@ -47,6 +47,7 @@ export class OpenAICompatibleLLM implements LLMPort {
     this.client = new OpenAI({
       baseURL: opts.baseURL,
       apiKey: opts.apiKey,
+      // @ts-ignore Deno's RequestInfo includes URLLike which is incompatible with the OpenAI SDK's Fetch type; safe at runtime.
       fetch: globalThis.fetch,
     });
   }
