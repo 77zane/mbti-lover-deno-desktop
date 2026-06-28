@@ -63,6 +63,7 @@ export const targetRoutes = new Hono<AppEnv>()
     if (!target) return c.json({ error: "target not found" }, 404);
     const profile = await c.var.userProfileService.get(user.userId);
     if (!profile.mbti) return c.json({ error: "set your own MBTI first" }, 400);
+    if (!(await c.var.appConfigService.getLlm())) return c.json({ error: "llm_not_configured" }, 409);
     const result = await c.var.reportService.generate({ selfMbti: profile.mbti, target });
     return c.json(result);
   })
@@ -80,6 +81,7 @@ export const targetRoutes = new Hono<AppEnv>()
     if (!target) return c.json({ error: "target not found" }, 404);
     const profile = await c.var.userProfileService.get(user.userId);
     if (!profile.mbti) return c.json({ error: "set your own MBTI first" }, 400);
+    if (!(await c.var.appConfigService.getLlm())) return c.json({ error: "llm_not_configured" }, 409);
     // Capture before the closure: property narrowing doesn't survive into it.
     const selfMbti = profile.mbti;
     const { content } = c.req.valid("json");

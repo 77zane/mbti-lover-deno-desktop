@@ -3,13 +3,15 @@ import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { Pool } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { BetterAuthAuth, createBetterAuth } from "./adapters/auth/better-auth";
+import { InMemoryAppConfigRepository } from "./adapters/db/in-memory-app-config-repository";
 import { PgMessageRepository } from "./adapters/db/pg-message-repository";
 import { PgTargetMemoryRepository } from "./adapters/db/pg-target-memory-repository";
 import { PgTargetReportRepository } from "./adapters/db/pg-target-report-repository";
 import { PgTargetRepository } from "./adapters/db/pg-target-repository";
 import { PgUserProfileRepository } from "./adapters/db/pg-user-profile-repository";
 import { FakeEmail } from "./adapters/email/fake-email";
-import { FakeLLM } from "./adapters/llm/fake-llm";
+import { ConfigurableLLM } from "./adapters/llm/configurable-llm";
+import { FakeLlmProbe } from "./adapters/llm/fake-llm-probe";
 import { createApp } from "./app";
 
 /**
@@ -45,14 +47,17 @@ describe.skipIf(!TEST_DATABASE_URL)("auth flow — real Postgres + FakeEmail", (
         requireEmailVerification: true,
       }),
     );
+    const appConfigRepo = new InMemoryAppConfigRepository();
     app = createApp({
       targetRepo: new PgTargetRepository(db),
       userProfileRepo: new PgUserProfileRepository(db),
       messageRepo: new PgMessageRepository(db),
       targetMemoryRepo: new PgTargetMemoryRepository(db),
       targetReportRepo: new PgTargetReportRepository(db),
+      appConfigRepo,
       auth,
-      llm: new FakeLLM(),
+      llm: new ConfigurableLLM(appConfigRepo),
+      llmProbe: new FakeLlmProbe(),
     });
   });
 

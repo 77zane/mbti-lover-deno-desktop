@@ -4,6 +4,7 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { BetterAuthAuth, createBetterAuth } from "./adapters/auth/better-auth";
 import { FakeAuth } from "./adapters/auth/fake-auth";
+import { InMemoryAppConfigRepository } from "./adapters/db/in-memory-app-config-repository";
 import { InMemoryMessageRepository } from "./adapters/db/in-memory-message-repository";
 import { InMemoryTargetMemoryRepository } from "./adapters/db/in-memory-target-memory-repository";
 import { InMemoryTargetReportRepository } from "./adapters/db/in-memory-target-report-repository";
@@ -16,11 +17,11 @@ import { PgTargetRepository } from "./adapters/db/pg-target-repository";
 import { PgUserProfileRepository } from "./adapters/db/pg-user-profile-repository";
 import { ConsoleEmail } from "./adapters/email/console-email";
 import { SmtpEmail } from "./adapters/email/smtp-email";
-import { FakeLLM } from "./adapters/llm/fake-llm";
-import { OpenAICompatibleLLM } from "./adapters/llm/openai-compatible-llm";
+import { ConfigurableLLM } from "./adapters/llm/configurable-llm";
+import { OpenAiLlmProbe } from "./adapters/llm/openai-llm-probe";
 import { type AppDeps, createApp } from "./app";
+import type { AppConfigRepository } from "./domain/app-config";
 import type { EmailPort } from "./domain/email";
-import type { LLMPort } from "./domain/llm";
 
 export type { AppType } from "./app";
 
@@ -42,20 +43,6 @@ function buildEmail(): EmailPort {
   return new ConsoleEmail();
 }
 
-/** Real OpenAI-compatible LLM when configured, else a fake (canned text, no key). */
-function buildLLM(): LLMPort {
-  const { LLM_BASE_URL, LLM_API_KEY, LLM_MODEL } = process.env;
-  if (LLM_BASE_URL && LLM_API_KEY && LLM_MODEL) {
-    return new OpenAICompatibleLLM({
-      baseURL: LLM_BASE_URL,
-      apiKey: LLM_API_KEY,
-      model: LLM_MODEL,
-    });
-  }
-  console.warn("LLM not configured — using FakeLLM (canned text)");
-  return new FakeLLM();
-}
-
 /**
  * Build the production dependency set from the environment.
  * With DATABASE_URL set we wire the real Postgres + Better Auth adapters; without it
@@ -63,6 +50,14 @@ function buildLLM(): LLMPort {
  * database (no real sign-up/in in that mode).
  */
 function buildDeps(): AppDeps {
+  const appConfigRepo: AppConfigRepository = new InMemoryAppConfigRepository();
+  const { LLM_BASE_URL, LLM_API_KEY, LLM_MODEL } = process.env;
+  if (LLM_BASE_URL && LLM_API_KEY && LLM_MODEL) {
+    void appConfigRepo.saveLlm({ baseURL: LLM_BASE_URL, apiKey: LLM_API_KEY, model: LLM_MODEL });
+  }
+  const llm = new ConfigurableLLM(appConfigRepo);
+  const llmProbe = new OpenAiLlmProbe();
+
   const databaseUrl = process.env.DATABASE_URL;
   if (databaseUrl) {
     const db = drizzle(new Pool({ connectionString: databaseUrl }));
@@ -83,8 +78,10 @@ function buildDeps(): AppDeps {
       messageRepo: new PgMessageRepository(db),
       targetMemoryRepo: new PgTargetMemoryRepository(db),
       targetReportRepo: new PgTargetReportRepository(db),
+      appConfigRepo,
       auth,
-      llm: buildLLM(),
+      llm,
+      llmProbe,
     };
   }
   console.warn("DATABASE_URL not set — using in-memory store + dev user (not persisted)");
@@ -94,8 +91,10 @@ function buildDeps(): AppDeps {
     messageRepo: new InMemoryMessageRepository(),
     targetMemoryRepo: new InMemoryTargetMemoryRepository(),
     targetReportRepo: new InMemoryTargetReportRepository(),
+    appConfigRepo,
     auth: new FakeAuth({ userId: "dev" }),
-    llm: buildLLM(),
+    llm,
+    llmProbe,
   };
 }
 

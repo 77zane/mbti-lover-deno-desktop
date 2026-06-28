@@ -1,7 +1,10 @@
 import { createApp } from "@mbti/api/app";
 import {
+  ConfigurableLLM,
   FakeAuth,
   FakeLLM,
+  FakeLlmProbe,
+  InMemoryAppConfigRepository,
   InMemoryMessageRepository,
   InMemoryTargetMemoryRepository,
   InMemoryTargetReportRepository,
@@ -19,14 +22,19 @@ import { ApiError, createClient } from "./index";
  */
 describe("targets API — integration via @mbti/client + DI fakes", () => {
   function setup(userId: string | null = "u1") {
+    // Pre-seed appConfigRepo so the llm_not_configured 409 check passes for FakeLLM tests.
+    const appConfigRepo = new InMemoryAppConfigRepository();
+    void appConfigRepo.saveLlm({ baseURL: "http://fake", apiKey: "fake", model: "fake" });
     const app = createApp({
       targetRepo: new InMemoryTargetRepository(),
       userProfileRepo: new InMemoryUserProfileRepository(),
       messageRepo: new InMemoryMessageRepository(),
       targetMemoryRepo: new InMemoryTargetMemoryRepository(),
       targetReportRepo: new InMemoryTargetReportRepository(),
+      appConfigRepo,
       auth: new FakeAuth(userId ? { userId } : null),
       llm: new FakeLLM("REPORT_OK"),
+      llmProbe: new FakeLlmProbe(),
     });
     return createClient({
       baseUrl: "http://test.local",
@@ -184,5 +192,33 @@ describe("targets API — integration via @mbti/client + DI fakes", () => {
     expect(history.map((m) => m.role)).toEqual(["user", "assistant"]);
     expect(history[0]?.content).toBe("在吗?");
     expect(history[1]?.content).toBe("REPORT_OK");
+  });
+});
+
+describe("settings + llm-not-configured — integration", () => {
+  function setupConfigless(userId = "u1") {
+    const appConfigRepo = new InMemoryAppConfigRepository();
+    const app = createApp({
+      targetRepo: new InMemoryTargetRepository(),
+      userProfileRepo: new InMemoryUserProfileRepository(),
+      messageRepo: new InMemoryMessageRepository(),
+      targetMemoryRepo: new InMemoryTargetMemoryRepository(),
+      targetReportRepo: new InMemoryTargetReportRepository(),
+      appConfigRepo,
+      auth: new FakeAuth({ userId }),
+      llm: new ConfigurableLLM(appConfigRepo),
+      llmProbe: new FakeLlmProbe(),
+    });
+    return createClient({
+      baseUrl: "http://test.local",
+      fetch: async (input, init) => app.request(input, init),
+    });
+  }
+
+  it("returns 409 from report generation when LLM is not configured", async () => {
+    const client = setupConfigless();
+    const t = await client.targets.create({ nickname: "小明", mbti: "INTJ" });
+    await client.profile.set({ mbti: "ENFP" });
+    await expect(client.targets.generateReport(t.id)).rejects.toMatchObject({ status: 409 });
   });
 });
