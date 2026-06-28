@@ -1,3 +1,5 @@
+import type { LlmConfig } from "../shared";
+
 /** A single chat message, mirroring the OpenAI chat shape (provider-agnostic). */
 export interface LLMMessage {
   role: "system" | "user" | "assistant";
@@ -30,4 +32,20 @@ export class ContextOverflowError extends Error {
     super(message);
     this.name = "ContextOverflowError";
   }
+}
+
+/** Thrown when an LLM call is made but no provider is configured yet. */
+export class LLMNotConfiguredError extends Error {
+  constructor(message = "LLM is not configured") {
+    super(message);
+    this.name = "LLMNotConfiguredError";
+  }
+}
+
+/**
+ * Port: validate an arbitrary (possibly unsaved) LLM config by making a minimal call.
+ * Lets the settings "test connection" probe values without persisting them first.
+ */
+export interface LlmProbe {
+  probe(config: LlmConfig): Promise<{ ok: boolean; error?: string }>;
 }
