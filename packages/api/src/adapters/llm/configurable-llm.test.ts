@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { InMemoryAppConfigRepository } from "../db/in-memory-app-config-repository";
 import { LLMNotConfiguredError } from "../../domain/llm";
+import { InMemoryAppConfigRepository } from "../db/in-memory-app-config-repository";
 import { ConfigurableLLM } from "./configurable-llm";
 
 describe("ConfigurableLLM", () => {

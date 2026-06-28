@@ -51,12 +51,16 @@ describe("SqliteTargetRepository", () => {
       "INSERT INTO target_memory (target_id, summary, summary_through, mbti_notice) VALUES (?, NULL, NULL, NULL)",
     ).run(created.id);
 
-    db.prepare("INSERT INTO target_reports (target_id, content, created_at) VALUES (?, ?, ?)")
-      .run(created.id, "r", new Date().toISOString());
+    db.prepare("INSERT INTO target_reports (target_id, content, created_at) VALUES (?, ?, ?)").run(
+      created.id,
+      "r",
+      new Date().toISOString(),
+    );
 
     // Verify rows exist
-    expect(db.prepare("SELECT COUNT(*) AS n FROM messages WHERE target_id = ?").get(created.id))
-      .toEqual({ n: 1 });
+    expect(
+      db.prepare("SELECT COUNT(*) AS n FROM messages WHERE target_id = ?").get(created.id),
+    ).toEqual({ n: 1 });
     expect(
       db.prepare("SELECT COUNT(*) AS n FROM target_memory WHERE target_id = ?").get(created.id),
     ).toEqual({ n: 1 });
@@ -68,8 +72,9 @@ describe("SqliteTargetRepository", () => {
     expect(await repo.remove("u1", created.id)).toBe(true);
 
     // Verify cascade deleted child rows
-    expect(db.prepare("SELECT COUNT(*) AS n FROM messages WHERE target_id = ?").get(created.id))
-      .toEqual({ n: 0 });
+    expect(
+      db.prepare("SELECT COUNT(*) AS n FROM messages WHERE target_id = ?").get(created.id),
+    ).toEqual({ n: 0 });
     expect(
       db.prepare("SELECT COUNT(*) AS n FROM target_memory WHERE target_id = ?").get(created.id),
     ).toEqual({ n: 0 });

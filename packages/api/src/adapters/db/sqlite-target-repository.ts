@@ -65,9 +65,7 @@ export class SqliteTargetRepository implements TargetRepository {
   }
 
   remove(userId: string, id: string): Promise<boolean> {
-    const res = this.db
-      .prepare("DELETE FROM targets WHERE user_id = ? AND id = ?")
-      .run(userId, id);
+    const res = this.db.prepare("DELETE FROM targets WHERE user_id = ? AND id = ?").run(userId, id);
     // Cascade: drop the target's messages/memory/report too.
     if (res.changes > 0) {
       this.db.prepare("DELETE FROM messages WHERE target_id = ?").run(id);

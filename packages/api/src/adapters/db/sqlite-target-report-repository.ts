@@ -1,7 +1,10 @@
 import type { DatabaseSync } from "node:sqlite";
 import type { TargetReport, TargetReportRepository } from "../../domain/target-report";
 
-interface Row { content: string; created_at: string }
+interface Row {
+  content: string;
+  created_at: string;
+}
 
 /** SQLite-backed TargetReportRepository (one row per target). */
 export class SqliteTargetReportRepository implements TargetReportRepository {

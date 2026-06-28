@@ -1,7 +1,11 @@
 import type { DatabaseSync } from "node:sqlite";
 import type { TargetMemory, TargetMemoryRepository } from "../../domain/target-memory";
 
-interface Row { summary: string | null; summary_through: string | null; mbti_notice: string | null }
+interface Row {
+  summary: string | null;
+  summary_through: string | null;
+  mbti_notice: string | null;
+}
 
 /** SQLite-backed TargetMemoryRepository (one row per target). */
 export class SqliteTargetMemoryRepository implements TargetMemoryRepository {
@@ -9,7 +13,9 @@ export class SqliteTargetMemoryRepository implements TargetMemoryRepository {
 
   get(targetId: string): Promise<TargetMemory | null> {
     const row = this.db
-      .prepare("SELECT summary, summary_through, mbti_notice FROM target_memory WHERE target_id = ?")
+      .prepare(
+        "SELECT summary, summary_through, mbti_notice FROM target_memory WHERE target_id = ?",
+      )
       .get(targetId) as Row | undefined;
     return Promise.resolve(
       row

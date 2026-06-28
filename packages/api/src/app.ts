@@ -1,6 +1,6 @@
 import { Hono } from "hono";
-import type { AuthPort } from "./domain/auth";
 import type { AppConfigRepository } from "./domain/app-config";
+import type { AuthPort } from "./domain/auth";
 import type { LLMPort, LlmProbe } from "./domain/llm";
 import type { MessageRepository } from "./domain/message";
 import type { TargetRepository } from "./domain/target";

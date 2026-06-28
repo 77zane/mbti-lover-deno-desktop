@@ -1,5 +1,13 @@
 export { MBTI_TYPES, type Mbti, mbtiSchema } from "./mbti";
 export {
+  type LlmConfig,
+  type LlmConfigPublic,
+  llmConfigPublicSchema,
+  llmConfigSchema,
+  type SaveLlmConfigInput,
+  saveLlmConfigSchema,
+} from "./schemas/app-config";
+export {
   type ChatMessageInput,
   chatMessageSchema,
   type Message,
@@ -23,11 +31,3 @@ export {
   type UserProfile,
   userProfileSchema,
 } from "./schemas/user-profile";
-export {
-  type LlmConfig,
-  llmConfigSchema,
-  type LlmConfigPublic,
-  llmConfigPublicSchema,
-  type SaveLlmConfigInput,
-  saveLlmConfigSchema,
-} from "./schemas/app-config";

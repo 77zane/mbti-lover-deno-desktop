@@ -8,6 +8,6 @@ export { InMemoryTargetReportRepository } from "./adapters/db/in-memory-target-r
 export { InMemoryTargetRepository } from "./adapters/db/in-memory-target-repository";
 export { InMemoryUserProfileRepository } from "./adapters/db/in-memory-user-profile-repository";
 export { FakeEmail } from "./adapters/email/fake-email";
-export { FakeLLM } from "./adapters/llm/fake-llm";
 export { ConfigurableLLM } from "./adapters/llm/configurable-llm";
+export { FakeLLM } from "./adapters/llm/fake-llm";
 export { FakeLlmProbe } from "./adapters/llm/fake-llm-probe";
