@@ -23,3 +23,11 @@ export {
   type UserProfile,
   userProfileSchema,
 } from "./schemas/user-profile";
+export {
+  type LlmConfig,
+  llmConfigSchema,
+  type LlmConfigPublic,
+  llmConfigPublicSchema,
+  type SaveLlmConfigInput,
+  saveLlmConfigSchema,
+} from "./schemas/app-config";
