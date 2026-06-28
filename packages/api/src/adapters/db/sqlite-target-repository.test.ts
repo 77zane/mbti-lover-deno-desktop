@@ -34,4 +34,58 @@ describe("SqliteTargetRepository", () => {
     expect(await repo2.get("u1", created.id)).toBeNull();
     db2.close();
   });
+
+  it("cascades delete to child tables only when target exists", async () => {
+    const db = openDatabase(dbPath);
+    const repo = new SqliteTargetRepository(db);
+
+    // Create target
+    const created = await repo.create("u1", { nickname: "小明", mbti: "INTJ" });
+
+    // Seed one row in each child table
+    db.prepare(
+      "INSERT INTO messages (id, target_id, role, content, created_at) VALUES (?, ?, ?, ?, ?)",
+    ).run("m1", created.id, "user", "hi", new Date().toISOString());
+
+    db.prepare(
+      "INSERT INTO target_memory (target_id, summary, summary_through, mbti_notice) VALUES (?, NULL, NULL, NULL)",
+    ).run(created.id);
+
+    db.prepare("INSERT INTO target_reports (target_id, content, created_at) VALUES (?, ?, ?)")
+      .run(created.id, "r", new Date().toISOString());
+
+    // Verify rows exist
+    expect(db.prepare("SELECT COUNT(*) AS n FROM messages WHERE target_id = ?").get(created.id))
+      .toEqual({ n: 1 });
+    expect(
+      db.prepare("SELECT COUNT(*) AS n FROM target_memory WHERE target_id = ?").get(created.id),
+    ).toEqual({ n: 1 });
+    expect(
+      db.prepare("SELECT COUNT(*) AS n FROM target_reports WHERE target_id = ?").get(created.id),
+    ).toEqual({ n: 1 });
+
+    // Remove the target
+    expect(await repo.remove("u1", created.id)).toBe(true);
+
+    // Verify cascade deleted child rows
+    expect(db.prepare("SELECT COUNT(*) AS n FROM messages WHERE target_id = ?").get(created.id))
+      .toEqual({ n: 0 });
+    expect(
+      db.prepare("SELECT COUNT(*) AS n FROM target_memory WHERE target_id = ?").get(created.id),
+    ).toEqual({ n: 0 });
+    expect(
+      db.prepare("SELECT COUNT(*) AS n FROM target_reports WHERE target_id = ?").get(created.id),
+    ).toEqual({ n: 0 });
+
+    db.close();
+  });
+
+  it("returns false when removing non-existent target", async () => {
+    const db = openDatabase(dbPath);
+    const repo = new SqliteTargetRepository(db);
+
+    expect(await repo.remove("u1", "does-not-exist")).toBe(false);
+
+    db.close();
+  });
 });

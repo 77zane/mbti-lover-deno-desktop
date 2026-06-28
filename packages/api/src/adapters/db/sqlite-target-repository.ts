@@ -69,9 +69,11 @@ export class SqliteTargetRepository implements TargetRepository {
       .prepare("DELETE FROM targets WHERE user_id = ? AND id = ?")
       .run(userId, id);
     // Cascade: drop the target's messages/memory/report too.
-    this.db.prepare("DELETE FROM messages WHERE target_id = ?").run(id);
-    this.db.prepare("DELETE FROM target_memory WHERE target_id = ?").run(id);
-    this.db.prepare("DELETE FROM target_reports WHERE target_id = ?").run(id);
+    if (res.changes > 0) {
+      this.db.prepare("DELETE FROM messages WHERE target_id = ?").run(id);
+      this.db.prepare("DELETE FROM target_memory WHERE target_id = ?").run(id);
+      this.db.prepare("DELETE FROM target_reports WHERE target_id = ?").run(id);
+    }
     return Promise.resolve(res.changes > 0);
   }
 }
