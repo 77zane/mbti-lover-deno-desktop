@@ -1,6 +1,4 @@
-import { Link, Outlet, useNavigate } from "react-router-dom";
-import { Button } from "../../components/ui/button";
-import { api } from "../api/client";
+import { Link, Outlet } from "react-router-dom";
 import { useSession } from "../session/session";
 
 /**
@@ -8,14 +6,7 @@ import { useSession } from "../session/session";
  * (full-width on phones, capped on desktop). Feature pages render into <Outlet/>.
  */
 export function AppShell() {
-  const { user, refresh } = useSession();
-  const navigate = useNavigate();
-
-  const signOut = async () => {
-    await api.auth.signOut();
-    await refresh();
-    navigate("/login");
-  };
+  const { user } = useSession();
 
   return (
     <div className="min-h-dvh bg-neutral-50 text-neutral-900">
@@ -29,9 +20,9 @@ export function AppShell() {
             <Link to="/onboarding" className="text-neutral-500 text-sm hover:text-neutral-900">
               修改 MBTI
             </Link>
-            <Button variant="ghost" size="sm" onClick={signOut}>
-              退出
-            </Button>
+            <Link to="/settings" className="text-neutral-500 text-sm hover:text-neutral-900">
+              设置
+            </Link>
           </div>
         </div>
       </header>
