@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openDatabase } from "./sqlite";
 import { SqliteMessageRepository } from "./sqlite-message-repository";
 import { SqliteTargetMemoryRepository } from "./sqlite-target-memory-repository";
@@ -43,16 +43,24 @@ describe("SQLite chat repositories", () => {
   });
 
   it("keeps the original createdAt when a report is overwritten", async () => {
-    const db = openDatabase(dbPath);
-    const repo = new SqliteTargetReportRepository(db);
-    await repo.save("t1", "v1");
-    const first = await repo.get("t1");
-    await repo.save("t1", "v2");
-    const second = await repo.get("t1");
-    expect(second?.content).toBe("v2");
-    expect(second?.createdAt).toBe(first?.createdAt);
-    await repo.remove("t1");
-    expect(await repo.get("t1")).toBeNull();
-    db.close();
+    vi.useFakeTimers();
+    try {
+      const db = openDatabase(dbPath);
+      const repo = new SqliteTargetReportRepository(db);
+      vi.setSystemTime(new Date("2026-01-01T00:00:00.000Z"));
+      await repo.save("t1", "v1");
+      const first = await repo.get("t1");
+      vi.setSystemTime(new Date("2026-02-02T00:00:00.000Z"));
+      await repo.save("t1", "v2");
+      const second = await repo.get("t1");
+      expect(second?.content).toBe("v2");
+      expect(second?.createdAt).toBe(first?.createdAt);
+      expect(second?.createdAt).toBe("2026-01-01T00:00:00.000Z");
+      await repo.remove("t1");
+      expect(await repo.get("t1")).toBeNull();
+      db.close();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
