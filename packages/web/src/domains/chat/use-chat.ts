@@ -1,3 +1,4 @@
+import { ApiError } from "@mbti/client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../../foundation/api/client";
 
@@ -26,6 +27,7 @@ export function useChat(targetId: string) {
   const [reasoning, setReasoning] = useState("");
   const [text, setText] = useState("");
   const [failed, setFailed] = useState<string | null>(null);
+  const [needsConfig, setNeedsConfig] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
 
   const load = useCallback(async () => {
@@ -48,6 +50,7 @@ export function useChat(targetId: string) {
   const send = useCallback(
     async (content: string) => {
       setFailed(null);
+      setNeedsConfig(false);
       setItems((prev) => [...prev, { id: `u-${Date.now()}`, role: "user", content }]);
       setStreaming(true);
       setReasoning("");
@@ -78,7 +81,7 @@ export function useChat(targetId: string) {
             reasoning: thinking || undefined,
           },
         ]);
-      } catch {
+      } catch (err) {
         const aborted = ctrl.signal.aborted;
         if (answer || thinking) {
           setItems((prev) => [
@@ -91,6 +94,10 @@ export function useChat(targetId: string) {
               stopped: true,
             },
           ]);
+        }
+        if (err instanceof ApiError && err.status === 409) {
+          setNeedsConfig(true);
+          return; // not a transient failure — show the config prompt
         }
         if (!aborted) setFailed(content); // network/stream error → page refills the input
       } finally {
@@ -114,6 +121,7 @@ export function useChat(targetId: string) {
     reasoning,
     text,
     failed,
+    needsConfig,
     send,
     stop,
     clearFailed,

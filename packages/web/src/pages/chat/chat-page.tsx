@@ -72,6 +72,15 @@ export function ChatPage() {
         )}
       </div>
 
+      {chat.needsConfig && (
+        <p className="text-sm text-neutral-600">
+          请先在设置里配置模型 ·{" "}
+          <Link to="/settings" className="text-violet-600">
+            前往设置
+          </Link>
+        </p>
+      )}
+
       <form
         onSubmit={submit}
         className="flex shrink-0 items-center gap-2 border-neutral-200 border-t pt-3"

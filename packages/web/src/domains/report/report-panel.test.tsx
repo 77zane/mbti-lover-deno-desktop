@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "../../foundation/api/client";
 import { ReportPanel } from "./report-panel";
@@ -33,5 +34,19 @@ describe("ReportPanel", () => {
 
     await waitFor(() => expect(generateReport).toHaveBeenCalledWith("t1"));
     expect(await screen.findByText("新报告")).toBeTruthy();
+  });
+
+  it("prompts to configure the model when generation returns 409", async () => {
+    const { ApiError } = await import("@mbti/client");
+    report.mockResolvedValue({ report: null });
+    generateReport.mockRejectedValue(new ApiError(409));
+    render(
+      <MemoryRouter>
+        <ReportPanel targetId="t1" />
+      </MemoryRouter>,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "生成兼容报告" }));
+    expect(await screen.findByText(/配置模型/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: /设置/ })).toBeTruthy();
   });
 });

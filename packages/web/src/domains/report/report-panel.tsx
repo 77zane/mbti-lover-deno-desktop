@@ -1,4 +1,6 @@
+import { ApiError } from "@mbti/client";
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { Button } from "../../components/ui/button";
 import { Markdown } from "../../components/ui/markdown";
 import { api } from "../../foundation/api/client";
@@ -9,6 +11,7 @@ import { useAsyncAction } from "../../foundation/lib/use-async-action";
 export function ReportPanel({ targetId }: { targetId: string }) {
   const [report, setReport] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [needsConfig, setNeedsConfig] = useState(false);
   const gen = useAsyncAction();
 
   useEffect(() => {
@@ -25,10 +28,17 @@ export function ReportPanel({ targetId }: { targetId: string }) {
   const generate = () =>
     gen.run(
       async () => {
+        setNeedsConfig(false);
         const { report: generated } = await api.targets.generateReport(targetId);
         setReport(generated);
       },
-      () => "生成失败,请重试",
+      (err) => {
+        if (err instanceof ApiError && err.status === 409) {
+          setNeedsConfig(true);
+          return "请先在设置里配置模型";
+        }
+        return "生成失败,请重试";
+      },
     );
 
   if (loading) return <p className="text-neutral-500 text-sm">报告加载中…</p>;
@@ -41,6 +51,11 @@ export function ReportPanel({ targetId }: { targetId: string }) {
           {gen.pending ? "生成中…" : "生成兼容报告"}
         </Button>
         {gen.error && <p className="mt-2 text-red-600 text-sm">{gen.error}</p>}
+        {needsConfig && (
+          <Link to="/settings" className="mt-2 block text-sm text-violet-600">
+            前往设置 →
+          </Link>
+        )}
       </div>
     );
   }
