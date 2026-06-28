@@ -49,11 +49,11 @@ function buildEmail(): EmailPort {
  * we fall back to an in-memory store and a fixed dev user so local dev runs with no
  * database (no real sign-up/in in that mode).
  */
-function buildDeps(): AppDeps {
+async function buildDeps(): Promise<AppDeps> {
   const appConfigRepo: AppConfigRepository = new InMemoryAppConfigRepository();
   const { LLM_BASE_URL, LLM_API_KEY, LLM_MODEL } = process.env;
   if (LLM_BASE_URL && LLM_API_KEY && LLM_MODEL) {
-    void appConfigRepo.saveLlm({ baseURL: LLM_BASE_URL, apiKey: LLM_API_KEY, model: LLM_MODEL });
+    await appConfigRepo.saveLlm({ baseURL: LLM_BASE_URL, apiKey: LLM_API_KEY, model: LLM_MODEL });
   }
   const llm = new ConfigurableLLM(appConfigRepo);
   const llmProbe = new OpenAiLlmProbe();
@@ -98,7 +98,7 @@ function buildDeps(): AppDeps {
   };
 }
 
-const app = createApp(buildDeps());
+const app = createApp(await buildDeps());
 
 serve({ fetch: app.fetch, port }, ({ port }) => {
   console.log(`API listening on http://localhost:${port}`);
