@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../../foundation/api/client";
 
-export interface LlmSettings {
+interface LlmSettings {
   baseURL: string;
   model: string;
   hasApiKey: boolean;
