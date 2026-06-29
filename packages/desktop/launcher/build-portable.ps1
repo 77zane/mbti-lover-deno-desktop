@@ -1,59 +1,27 @@
+# Zips the deno-desktop bundle (dist/MBTI-Lover/) into an unzip-and-run portable archive.
+# The bundle already contains the icon-bearing MBTI-Lover.exe launcher (built by
+# build-launcher.ps1, which compiles straight into the bundle), plus laufey.exe + the
+# runtime dll + CEF. We just drop the app icon next to it and zip the whole folder, so
+# it unzips to a MBTI-Lover/ folder where the user double-clicks MBTI-Lover.exe.
 $ErrorActionPreference = "Stop"
 
 $repoRoot = Resolve-Path (Join-Path $PSScriptRoot "../../..")
-$bundleDir = Join-Path $repoRoot "dist/MBTI-Lover"
-$target = Join-Path $repoRoot "dist/MBTI-Lover-Portable.exe"
-$sed = Join-Path $env:TEMP "mbti-lover-iexpress.sed"
+$bundleDir = Join-Path $repoRoot "dist\MBTI-Lover"
+$iconIco = Join-Path $repoRoot "packages\desktop\assets\icon.ico"
+$zipPath = Join-Path $repoRoot "dist\MBTI-Lover-Portable.zip"
 
 if (!(Test-Path (Join-Path $bundleDir "MBTI-Lover.exe"))) {
-  throw "Launcher not found. Run `pnpm desktop:build` and `pnpm desktop:launcher` first."
+  throw "Launcher MBTI-Lover.exe not found in the bundle. Run 'pnpm desktop:build' then 'pnpm desktop:launcher' first."
 }
 
-$files = Get-ChildItem $bundleDir -File | Sort-Object Name
-$sourceFiles = New-Object System.Collections.Generic.List[string]
-$strings = New-Object System.Collections.Generic.List[string]
-$index = 0
+if (Test-Path $iconIco) { Copy-Item $iconIco (Join-Path $bundleDir "app.ico") -Force }
 
-foreach ($file in $files) {
-  $key = "FILE$index"
-  $sourceFiles.Add("%$key%=")
-  $strings.Add("$key=$($file.Name)")
-  $index++
-}
-
-$fileList = ($sourceFiles -join "`r`n")
-$stringList = ($strings -join "`r`n")
-
-$sedContent = @"
-[Version]
-Class=IEXPRESS
-SEDVersion=3
-[Options]
-PackagePurpose=InstallApp
-ShowInstallProgramWindow=0
-HideExtractAnimation=1
-UseLongFileName=1
-InsideCompressed=0
-CAB_FixedSize=0
-CAB_ResvCodeSigning=0
-RebootMode=N
-InstallPrompt=
-DisplayLicense=
-FinishMessage=
-TargetName=$target
-FriendlyName=MBTI Lover
-AppLaunched=MBTI-Lover.exe
-PostInstallCmd=<None>
-AdminQuietInstCmd=
-UserQuietInstCmd=
-SourceFiles=SourceFiles
-[SourceFiles]
-SourceFiles0=$bundleDir\
-[SourceFiles0]
-$fileList
-[Strings]
-$stringList
-"@
-
-Set-Content -Path $sed -Value $sedContent -Encoding ASCII
-& iexpress.exe /N /Q $sed
+if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+[System.IO.Compression.ZipFile]::CreateFromDirectory(
+  $bundleDir, $zipPath,
+  [System.IO.Compression.CompressionLevel]::Optimal,
+  $true # include the MBTI-Lover base directory inside the zip
+)
+$mb = [math]::Round((Get-Item $zipPath).Length / 1MB, 1)
+Write-Host "OK portable zip: $zipPath ($mb MB)"

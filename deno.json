@@ -1,13 +1,16 @@
 {
   "tasks": {
-    "desktop:dev": "deno desktop --hmr --backend cef --sloppy-imports --allow-read --allow-write --allow-env --allow-net packages/desktop/main.ts",
-    "desktop:build": "deno desktop --no-check --backend cef --sloppy-imports --allow-read --allow-write --allow-env --allow-net --include packages/web/dist --output ./dist/MBTI-Lover.exe packages/desktop/main.ts",
-    "desktop:msi": "deno desktop --no-check --backend cef --sloppy-imports --allow-read --allow-write --allow-env --allow-net --include packages/web/dist --output ./dist/MBTI-Lover.msi packages/desktop/main.ts"
+    "desktop:dev": "deno desktop --hmr --backend cef --sloppy-imports --allow-read --allow-write --allow-env --allow-net --icon packages/desktop/assets/icon.ico packages/desktop/main.ts",
+    "desktop:build": "deno desktop --no-check --backend cef --sloppy-imports --allow-read --allow-write --allow-env --allow-net --icon packages/desktop/assets/icon.ico --include packages/web/dist --output ./dist/MBTI-Lover.exe packages/desktop/main.ts",
+    "desktop:msi": "deno desktop --no-check --backend cef --sloppy-imports --allow-read --allow-write --allow-env --allow-net --icon packages/desktop/assets/icon.ico --include packages/web/dist --output ./dist/MBTI-Lover.msi packages/desktop/main.ts"
   },
   "desktop": {
     "app": {
       "name": "MBTI Lover",
-      "identifier": "com.mbtilover.app"
+      "identifier": "com.mbtilover.app",
+      "icons": {
+        "windows": "packages/desktop/assets/icon.ico"
+      }
     },
     "backend": "cef"
   }

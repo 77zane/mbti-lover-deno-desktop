@@ -12,3 +12,5 @@ coverage/
 .turbo/
 .superpowers/
 deno.lock
+packages/desktop/assets/IconMaker.exe
+packages/desktop/assets/icon-on-white.png

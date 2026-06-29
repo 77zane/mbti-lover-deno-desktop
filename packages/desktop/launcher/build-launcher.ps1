@@ -14,4 +14,6 @@ if (!(Test-Path $outputDir)) {
   throw "Desktop bundle not found at $outputDir. Run `pnpm desktop:build` first."
 }
 
-& $csc /nologo /target:winexe /optimize+ /reference:System.Windows.Forms.dll /out:$output $source
+$icon = Join-Path $repoRoot "packages/desktop/assets/icon.ico"
+$iconArg = if (Test-Path $icon) { "/win32icon:$icon" } else { $null }
+& $csc /nologo /target:winexe /optimize+ /reference:System.Windows.Forms.dll @($iconArg | Where-Object { $_ }) /out:$output $source

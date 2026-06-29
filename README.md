@@ -29,6 +29,21 @@ pnpm dev          # 并行启动各包(web: 5173,api: 8787)
 
 环境变量见 [`packages/api/.env.example`](packages/api/.env.example):数据库、Better Auth 密钥、SMTP、LLM 端点全部可选,缺省即走 fake/内存路径。
 
+## 桌面端(Deno Desktop)
+
+本仓库同时是一个 **Windows 桌面应用**:`packages/desktop/main.ts` 进程内跑同一套 Hono API,前端打进 CEF 窗口,数据用 **SQLite** 落盘在 `%APPDATA%/mbti-lover/mbti.db`,LLM 在 App 内的「设置」页配置(OpenAI 兼容端点)。
+
+前置:[Deno](https://deno.com/)(含 `deno desktop` 子命令)、**Node ≥ 22.5**(`node:sqlite`,开发机用 Node 24)。
+
+```bash
+pnpm desktop:dev        # 开发:起 CEF 窗口(先 build web)
+pnpm desktop:build      # 绿色版文件夹 dist/MBTI-Lover/
+pnpm desktop:msi        # MSI 安装包 dist/MBTI-Lover.msi
+pnpm desktop:portable   # 免安装 zip(launcher + 文件夹打包)
+```
+
+应用图标在 `packages/desktop/assets/`(源图 `icon-source.png` → `IconMaker.cs` 生成 `icon.ico` 与多尺寸 PNG;`deno.json` 的 `app.icons.windows` 引用)。可选的安装器 `MBTI-Lover-Setup.exe` 由 [Inno Setup](https://jrsoftware.org/isinfo.php) 编译 `packages/desktop/installer/MBTI-Lover.iss`(脚本路径相对仓库根,clone 后即可用)。
+
 ## 质量门禁(Harness)
 
 ```bash
