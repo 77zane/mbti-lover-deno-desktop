@@ -10,18 +10,18 @@ export class PgUserProfileRepository implements UserProfileRepository {
 
   async get(userId: string): Promise<UserProfile | null> {
     const [row] = await this.db.select().from(userProfile).where(eq(userProfile.userId, userId));
-    return row ? { mbti: row.mbti as Mbti | null } : null;
+    return row ? { name: row.name ?? null, mbti: row.mbti as Mbti | null } : null;
   }
 
   async upsert(userId: string, input: SetUserProfileInput): Promise<UserProfile> {
     const [row] = await this.db
       .insert(userProfile)
-      .values({ userId, mbti: input.mbti })
+      .values({ userId, name: input.name, mbti: input.mbti })
       .onConflictDoUpdate({
         target: userProfile.userId,
-        set: { mbti: input.mbti, updatedAt: new Date() },
+        set: { name: input.name, mbti: input.mbti, updatedAt: new Date() },
       })
       .returning();
-    return { mbti: row.mbti as Mbti | null };
+    return { name: row.name ?? null, mbti: row.mbti as Mbti | null };
   }
 }

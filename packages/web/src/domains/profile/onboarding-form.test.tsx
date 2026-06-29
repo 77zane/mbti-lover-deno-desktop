@@ -29,24 +29,37 @@ describe("OnboardingForm", () => {
     mockSet.mockReset();
   });
 
-  it("saves the picked MBTI and goes to the hub", async () => {
-    mockGet.mockResolvedValue({ mbti: null });
-    mockSet.mockResolvedValue({ mbti: "ENFP" });
+  it("saves the name + picked MBTI and goes to the hub", async () => {
+    mockGet.mockResolvedValue({ name: null, mbti: null });
+    mockSet.mockResolvedValue({ name: "小明", mbti: "ENFP" });
     renderForm();
 
-    fireEvent.click(await screen.findByRole("button", { name: /ENFP/ }));
+    fireEvent.change(await screen.findByLabelText("你的名字"), { target: { value: "小明" } });
+    fireEvent.click(screen.getByRole("button", { name: /ENFP/ }));
     fireEvent.click(screen.getByRole("button", { name: "保存" }));
 
-    await waitFor(() => expect(mockSet).toHaveBeenCalledWith({ mbti: "ENFP" }));
+    await waitFor(() => expect(mockSet).toHaveBeenCalledWith({ name: "小明", mbti: "ENFP" }));
     expect(await screen.findByText("HOME")).toBeTruthy();
   });
 
-  it("prefills the current MBTI when editing", async () => {
-    mockGet.mockResolvedValue({ mbti: "INTJ" });
+  it("trims the name before saving", async () => {
+    mockGet.mockResolvedValue({ name: null, mbti: null });
+    mockSet.mockResolvedValue({ name: "小红", mbti: "ENFP" });
     renderForm();
 
-    // Save is enabled immediately (a value is already selected), and saving keeps it.
+    fireEvent.change(await screen.findByLabelText("你的名字"), { target: { value: "  小红  " } });
+    fireEvent.click(screen.getByRole("button", { name: /ENFP/ }));
+    fireEvent.click(screen.getByRole("button", { name: "保存" }));
+
+    await waitFor(() => expect(mockSet).toHaveBeenCalledWith({ name: "小红", mbti: "ENFP" }));
+  });
+
+  it("prefills the current name + MBTI when editing", async () => {
+    mockGet.mockResolvedValue({ name: "阿强", mbti: "INTJ" });
+    renderForm();
+
+    // Save is enabled immediately (name + MBTI already filled), and saving keeps them.
     fireEvent.click(await screen.findByRole("button", { name: "保存" }));
-    await waitFor(() => expect(mockSet).toHaveBeenCalledWith({ mbti: "INTJ" }));
+    await waitFor(() => expect(mockSet).toHaveBeenCalledWith({ name: "阿强", mbti: "INTJ" }));
   });
 });

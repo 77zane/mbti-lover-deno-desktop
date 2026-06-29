@@ -24,17 +24,23 @@ describe("SqliteUserProfileRepository", () => {
   it("upserts and reads back the profile, scoped per user, surviving a reopen", async () => {
     const db1 = openDatabase(dbPath);
     const repo1 = new SqliteUserProfileRepository(db1);
-    expect(await repo1.upsert("u1", { mbti: "ENFP" })).toEqual({ mbti: "ENFP" });
+    expect(await repo1.upsert("u1", { name: "小明", mbti: "ENFP" })).toEqual({
+      name: "小明",
+      mbti: "ENFP",
+    });
     expect(await repo1.get("u2")).toBeNull(); // scoped per user
     db1.close();
 
     const db2 = openDatabase(dbPath);
     const repo2 = new SqliteUserProfileRepository(db2);
-    expect(await repo2.get("u1")).toEqual({ mbti: "ENFP" });
+    expect(await repo2.get("u1")).toEqual({ name: "小明", mbti: "ENFP" });
 
-    // upsert overwrites the existing row (one per user)
-    expect(await repo2.upsert("u1", { mbti: "INTJ" })).toEqual({ mbti: "INTJ" });
-    expect(await repo2.get("u1")).toEqual({ mbti: "INTJ" });
+    // upsert overwrites the existing row (one per user), including the name
+    expect(await repo2.upsert("u1", { name: "阿强", mbti: "INTJ" })).toEqual({
+      name: "阿强",
+      mbti: "INTJ",
+    });
+    expect(await repo2.get("u1")).toEqual({ name: "阿强", mbti: "INTJ" });
     db2.close();
   });
 });

@@ -43,6 +43,13 @@
       "when": 1782157878325,
       "tag": "0005_dashing_surge",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1782702742312,
+      "tag": "0006_condemned_kulan_gath",
+      "breakpoints": true
     }
   ]
 }

@@ -8,18 +8,18 @@ export class SqliteUserProfileRepository implements UserProfileRepository {
 
   get(userId: string): Promise<UserProfile | null> {
     const row = this.db
-      .prepare("SELECT mbti FROM user_profiles WHERE user_id = ?")
-      .get(userId) as unknown as { mbti: string } | undefined;
-    return Promise.resolve(row ? { mbti: row.mbti as Mbti } : null);
+      .prepare("SELECT mbti, name FROM user_profiles WHERE user_id = ?")
+      .get(userId) as unknown as { mbti: string; name: string | null } | undefined;
+    return Promise.resolve(row ? { name: row.name ?? null, mbti: row.mbti as Mbti } : null);
   }
 
   upsert(userId: string, input: SetUserProfileInput): Promise<UserProfile> {
     this.db
       .prepare(
-        `INSERT INTO user_profiles (user_id, mbti) VALUES (?, ?)
-         ON CONFLICT(user_id) DO UPDATE SET mbti = excluded.mbti`,
+        `INSERT INTO user_profiles (user_id, mbti, name) VALUES (?, ?, ?)
+         ON CONFLICT(user_id) DO UPDATE SET mbti = excluded.mbti, name = excluded.name`,
       )
-      .run(userId, input.mbti);
-    return Promise.resolve({ mbti: input.mbti });
+      .run(userId, input.mbti, input.name);
+    return Promise.resolve({ name: input.name, mbti: input.mbti });
   }
 }

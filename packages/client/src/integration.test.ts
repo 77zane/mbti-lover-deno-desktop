@@ -107,14 +107,14 @@ describe("targets API — integration via @mbti/client + DI fakes", () => {
     const client = setup();
 
     expect((await client.profile.get()).mbti).toBeNull();
-    const updated = await client.profile.set({ mbti: "INTJ" });
+    const updated = await client.profile.set({ name: "测试", mbti: "INTJ" });
     expect(updated.mbti).toBe("INTJ");
     expect((await client.profile.get()).mbti).toBe("INTJ");
   });
 
   it("generates, persists, and reads back a compatibility report", async () => {
     const client = setup();
-    await client.profile.set({ mbti: "INTJ" });
+    await client.profile.set({ name: "测试", mbti: "INTJ" });
     const target = await client.targets.create({ nickname: "小红", mbti: "ENFP" });
 
     expect((await client.targets.report(target.id)).report).toBeNull(); // none yet
@@ -135,7 +135,7 @@ describe("targets API — integration via @mbti/client + DI fakes", () => {
 
   it("rejects a report for an unknown target (404)", async () => {
     const client = setup();
-    await client.profile.set({ mbti: "INTJ" });
+    await client.profile.set({ name: "测试", mbti: "INTJ" });
 
     await expect(client.targets.generateReport("does-not-exist")).rejects.toMatchObject({
       status: 404,
@@ -145,7 +145,7 @@ describe("targets API — integration via @mbti/client + DI fakes", () => {
 
   it("clears a target's report only when its MBTI actually changes", async () => {
     const client = setup();
-    await client.profile.set({ mbti: "INTJ" });
+    await client.profile.set({ name: "测试", mbti: "INTJ" });
     const target = await client.targets.create({ nickname: "小红", mbti: "ENFP" });
     await client.targets.generateReport(target.id);
     expect((await client.targets.report(target.id)).report).toBe("REPORT_OK");
@@ -161,22 +161,22 @@ describe("targets API — integration via @mbti/client + DI fakes", () => {
 
   it("clears reports only when the user's own MBTI actually changes", async () => {
     const client = setup();
-    await client.profile.set({ mbti: "INTJ" });
+    await client.profile.set({ name: "测试", mbti: "INTJ" });
     const target = await client.targets.create({ nickname: "小红", mbti: "ENFP" });
     await client.targets.generateReport(target.id);
 
     // Re-set to the SAME MBTI → report kept.
-    await client.profile.set({ mbti: "INTJ" });
+    await client.profile.set({ name: "测试", mbti: "INTJ" });
     expect((await client.targets.report(target.id)).report).toBe("REPORT_OK");
 
     // Change own MBTI → reports cleared.
-    await client.profile.set({ mbti: "INFP" });
+    await client.profile.set({ name: "测试", mbti: "INFP" });
     expect((await client.targets.report(target.id)).report).toBeNull();
   });
 
   it("streams a chat reply and persists the conversation", async () => {
     const client = setup();
-    await client.profile.set({ mbti: "INTJ" });
+    await client.profile.set({ name: "测试", mbti: "INTJ" });
     const target = await client.targets.create({ nickname: "小红", mbti: "ENFP" });
 
     let reasoningSeen = false;
@@ -218,7 +218,7 @@ describe("settings + llm-not-configured — integration", () => {
   it("returns 409 from report generation when LLM is not configured", async () => {
     const client = setupConfigless();
     const t = await client.targets.create({ nickname: "小明", mbti: "INTJ" });
-    await client.profile.set({ mbti: "ENFP" });
+    await client.profile.set({ name: "测试", mbti: "ENFP" });
     await expect(client.targets.generateReport(t.id)).rejects.toMatchObject({ status: 409 });
   });
 

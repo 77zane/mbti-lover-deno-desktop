@@ -24,7 +24,8 @@ export function openDatabase(path: string): DatabaseSync {
     );
     CREATE TABLE IF NOT EXISTS user_profiles (
       user_id TEXT PRIMARY KEY,
-      mbti TEXT NOT NULL
+      mbti TEXT NOT NULL,
+      name TEXT
     );
     CREATE TABLE IF NOT EXISTS messages (
       id TEXT PRIMARY KEY,
@@ -46,5 +47,12 @@ export function openDatabase(path: string): DatabaseSync {
       created_at TEXT NOT NULL
     );
   `);
+  // Backfill the `name` column on databases created before it existed. ALTER ... ADD
+  // COLUMN is not idempotent in SQLite, so swallow the "duplicate column" error.
+  try {
+    db.exec("ALTER TABLE user_profiles ADD COLUMN name TEXT");
+  } catch {
+    // column already present — nothing to do
+  }
   return db;
 }

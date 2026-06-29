@@ -28,13 +28,13 @@ describe("RequireProfile", () => {
   beforeEach(() => mockGet.mockReset());
 
   it("renders the app when the user already has an MBTI", async () => {
-    mockGet.mockResolvedValue({ mbti: "INTJ" });
+    mockGet.mockResolvedValue({ name: "测试", mbti: "INTJ" });
     renderGuard();
     expect(await screen.findByText("HOME")).toBeTruthy();
   });
 
   it("redirects to onboarding when the MBTI is unset", async () => {
-    mockGet.mockResolvedValue({ mbti: null });
+    mockGet.mockResolvedValue({ name: null, mbti: null });
     renderGuard();
     expect(await screen.findByText("ONBOARDING")).toBeTruthy();
   });

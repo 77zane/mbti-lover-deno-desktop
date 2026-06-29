@@ -10,7 +10,7 @@ export class InMemoryUserProfileRepository implements UserProfileRepository {
   }
 
   upsert(userId: string, input: SetUserProfileInput): Promise<UserProfile> {
-    const profile: UserProfile = { mbti: input.mbti };
+    const profile: UserProfile = { name: input.name, mbti: input.mbti };
     this.byUser.set(userId, profile);
     return Promise.resolve(profile);
   }
